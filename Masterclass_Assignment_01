@@ -1,0 +1,47 @@
+from functools import reduce
+import json
+import csv
+from itertools import groupby
+employees = [
+    {"id": 1, "name": "Raj", "dept": "IT", "salary": 60000},
+    {"id": 2, "name": "Anu", "dept": "HR", "salary": 45000},
+    {"id": 3, "name": "Kumar", "dept": "IT", "salary": 75000},
+    {"id": 4, "name": "Divya", "dept": "Finance", "salary": 50000},
+    {"id": 5, "name": "Siva", "dept": "HR", "salary": 55000},
+]
+ 
+high_salary = list(filter(lambda e: e["salary"] > 40000, employees))
+salaries = list(map(lambda e: e["salary"], employees))
+total_salary = reduce(lambda a, b: a + b, salaries)
+it_names = [e["name"] for e in employees if e["dept"] == "IT"]
+salary_dict = {e["name"]: e["salary"] for e in employees}
+salary_matrix = [[e["name"], e["salary"]] for e in employees]
+employees_sorted = sorted(employees, key=lambda e: e["dept"])
+grouped_by_dept = {}
+for dept, group in groupby(employees_sorted, key=lambda e: e["dept"]):
+    grouped_by_dept[dept] = list(group)
+pipeline_result = sorted(
+    map(lambda e: e["name"],
+        filter(lambda e: e["salary"] >= 50000, employees))
+)
+with open("employees.txt", "w") as f:
+    for e in employees:
+        f.write(f"{e['id']} {e['name']} {e['dept']} {e['salary']}\n")
+with open("employees.json", "w") as f:
+    json.dump(employees, f, indent=4)
+with open("employees.csv", "w", newline="") as f:
+    writer = csv.DictWriter(f, fieldnames=["id", "name", "dept", "salary"])
+    writer.writeheader()
+    writer.writerows(employees)
+print("High Salary Employees:", high_salary)
+print()
+print("Total Salary:", total_salary)
+print()
+print("IT Employee Names:", it_names)
+print()
+print("Salary Dictionary:", salary_dict)
+print()
+print("Grouped By Department:", grouped_by_dept)
+print()
+print("Pipeline Result:", pipeline_result)
+print()
